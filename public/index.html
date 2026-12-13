@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ереже жарысы · Қазақ тілі 5–7 сынып</title>
+<meta name="description" content="Қазақ тілі ережелері бойынша 3 деңгейлі онлайн жарыс. 5–7 сынып.">
+<meta name="theme-color" content="#14213D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314213D'/%3E%3Cpath d='M18 46V18h22M18 32h16M18 46h24' stroke='%23F4F1EA' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#F4F1EA; --card:#FFFFFF; --ink:#14213D; --ink2:#4A5468; --mute:#8A91A0; --line:#E4DFD3;
+  --l1:#0F8B8D; --l2:#D98E2B; --l3:#C8553D; --ok:#2E9E5B; --bad:#D1453B;
+  --acc:var(--l1);
+  --r:20px; --sh:0 1px 2px rgba(20,33,61,.06),0 8px 28px rgba(20,33,61,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit}
+.h{font-family:Unbounded,Montserrat,sans-serif;letter-spacing:-.01em}
+.app{max-width:1240px;margin:0 auto;padding:20px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;min-height:100%}
+.top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--ink);display:grid;place-items:center}
+.brand b{font-family:Unbounded,sans-serif;font-size:17px;font-weight:800;letter-spacing:.02em}
+.brand small{display:block;font-size:12px;color:var(--ink2);font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:13px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(46,158,91,.15)}
+.main{background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:40px;min-height:560px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.side{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:22px}
+.panel h3{font-family:Unbounded,sans-serif;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.panel h3 span{font-family:Montserrat;font-size:12px;color:var(--mute);font-weight:600}
+
+/* Кіру */
+.hero{display:grid;gap:28px;align-content:center;flex:1}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.02;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--l1)}
+.hero p.lead{font-size:17px;color:var(--ink2);max-width:520px}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lv{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.lv i{display:block;width:26px;height:4px;border-radius:4px;margin-bottom:10px}
+.lv b{font-size:14px;display:block}
+.lv small{font-size:12px;color:var(--ink2)}
+.form{display:flex;gap:10px;max-width:520px}
+.inp{flex:1;height:58px;border-radius:16px;border:1.5px solid var(--line);padding:0 18px;font-size:17px;font-weight:600;background:#FBFAF7;outline:none;transition:.2s;color:var(--ink)}
+.inp:focus{border-color:var(--ink);background:#fff}
+.btn{height:58px;padding:0 26px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.acc{background:var(--acc)}
+.err{color:var(--bad);font-size:14px;font-weight:600;min-height:20px}
+.link{font-size:13px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+
+/* Деңгей кіріспесі */
+.intro{flex:1;display:grid;align-content:center;gap:22px}
+.bignum{font-family:Unbounded,sans-serif;font-size:clamp(90px,14vw,160px);font-weight:800;line-height:.85;color:var(--acc)}
+.intro h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.1}
+.facts{display:flex;gap:10px;flex-wrap:wrap}
+.fact{padding:10px 14px;border-radius:12px;background:var(--paper);font-size:14px;font-weight:600}
+
+/* Сұрақ */
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.steps{display:flex;gap:5px;flex:1;max-width:420px}
+.steps i{flex:1;height:6px;border-radius:6px;background:var(--line);transition:background .3s}
+.steps i.ok{background:var(--ok)}.steps i.no{background:var(--bad)}.steps i.cur{background:var(--acc)}
+.lvtag{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.timer{position:relative;width:64px;height:64px;flex:none}
+.timer svg{transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-family:Unbounded,sans-serif;font-size:19px;font-weight:700}
+.timer.warn b{color:var(--bad)}
+.qnum{font-size:14px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.qtext{font-size:clamp(22px,2.6vw,30px);font-weight:700;line-height:1.28;margin-bottom:30px;max-width:760px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;min-height:72px;padding:14px 18px;border-radius:18px;border:1.5px solid var(--line);background:#FBFAF7;text-align:left;font-size:17px;font-weight:600;transition:border-color .15s,background .15s,transform .15s}
+.opt:hover{border-color:var(--ink);background:#fff}
+.opt .k{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--line);font-size:14px;font-weight:800;color:var(--ink2)}
+.opt.sel{border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:#EAF6EF}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#FBECEA}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opts.locked .opt{pointer-events:none}
+.opts.locked .opt:not(.right):not(.wrong){opacity:.45}
+.fb{margin-top:22px;border-radius:18px;padding:18px 20px;display:none;gap:14px;align-items:flex-start;background:var(--paper)}
+.fb.show{display:flex;animation:up .35s ease}
+.fb .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800}
+.fb b{display:block;font-size:16px;margin-bottom:2px}
+.fb p{font-size:14.5px;color:var(--ink2)}
+.fb .btn{margin-left:auto;height:48px;flex:none}
+.pts{position:absolute;right:40px;top:110px;font-family:Unbounded,sans-serif;font-weight:800;font-size:28px;color:var(--ok);opacity:0;pointer-events:none}
+.pts.go{animation:pts 1.2s ease forwards}
+@keyframes pts{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Жарыс жолы */
+.lanes{display:flex;flex-direction:column;gap:8px}
+.lane{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;transition:background .3s}
+.lane.me{background:#EEF4F8;outline:1.5px solid #C9DCE8}
+.lane .rk{font-family:Unbounded,sans-serif;font-size:13px;font-weight:700;color:var(--mute);text-align:center}
+.lane:nth-child(1) .rk{color:#B8860B}.lane:nth-child(2) .rk{color:#7D8896}.lane:nth-child(3) .rk{color:#A0613A}
+.lane .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane .sc{font-family:Unbounded,sans-serif;font-size:13px;font-weight:700}
+.track{grid-column:2/4;height:6px;border-radius:6px;background:var(--paper);position:relative;overflow:hidden;margin-top:-2px}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--l1) 0 33.33%,var(--l2) 33.33% 66.66%,var(--l3) 66.66%);background-size:var(--bw,100%) 100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.empty{font-size:14px;color:var(--mute);padding:10px 0}
+.flag{font-size:11px;font-weight:700;color:var(--ok);margin-left:6px}
+.mini{display:none}
+
+/* Финал */
+.final{flex:1;display:grid;align-content:center;gap:28px;text-align:center}
+.final h2{font-size:clamp(28px,3.6vw,44px);font-weight:800}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end;max-width:620px;margin:0 auto;width:100%}
+.pd{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pd .av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-family:Unbounded,sans-serif;font-weight:800;font-size:22px;color:#fff}
+.pd .nm{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd .st{width:100%;border-radius:18px 18px 6px 6px;display:grid;place-items:center;font-family:Unbounded,sans-serif;font-weight:800;color:#fff;font-size:30px}
+.pd .scr{font-size:13px;color:var(--ink2);font-weight:600}
+.p1 .st{height:170px;background:var(--ink)} .p1 .av{background:#B8860B}
+.p2 .st{height:125px;background:#3A4763} .p2 .av{background:#7D8896}
+.p3 .st{height:95px;background:#5A6680} .p3 .av{background:#A0613A}
+.mine{display:inline-flex;gap:26px;justify-content:center;padding:16px 26px;border-radius:18px;background:var(--paper);margin:0 auto}
+.mine div{display:grid}.mine b{font-family:Unbounded,sans-serif;font-size:22px}.mine small{font-size:12px;color:var(--ink2);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+
+/* Мұғалім */
+.modal{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;place-items:center;padding:20px;z-index:50}
+.modal.show{display:grid}
+.mbox{background:var(--card);border-radius:24px;padding:28px;max-width:520px;width:100%;display:grid;gap:16px}
+.mbox h3{font-family:Unbounded,sans-serif;font-size:20px}
+.mbox p{font-size:14px;color:var(--ink2)}
+.copy{display:flex;gap:8px;align-items:center;background:var(--paper);border-radius:14px;padding:6px 6px 6px 14px}
+.copy code{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy button{height:38px;padding:0 14px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:700}
+.copy label{font-size:12px;font-weight:700;color:var(--ink2)}
+
+/* Тақта режимі */
+body.boardmode .app{grid-template-columns:minmax(0,1fr)}
+body.boardmode .panel > h3{display:none}
+body.boardmode .main{display:none}
+body.boardmode .side .panel{padding:32px}
+body.boardmode .lane{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 16px}
+body.boardmode .lane .nm{font-size:20px}
+body.boardmode .lane .sc{font-size:18px}
+body.boardmode .lane .rk{font-size:18px}
+body.boardmode .track{height:10px}
+.boardhead{display:none}
+body.boardmode .boardhead{display:flex}
+
+@media (max-width:980px){
+  .app{grid-template-columns:minmax(0,1fr);padding:12px 12px 30px;gap:14px}
+  .main{padding:24px 20px;border-radius:24px;min-height:auto}
+  .lvls{grid-template-columns:1fr}
+  .form{flex-direction:column}
+  .opts{grid-template-columns:1fr}
+  .opt{min-height:60px;font-size:16px}
+  .qhead{margin-bottom:20px}
+  .pts{right:20px;top:90px}
+  .fb{flex-wrap:wrap}.fb .btn{width:100%;margin-left:0}
+  .mini{display:inline-flex}
+  .brand small{display:none}
+  .brand b{font-size:14px}
+  .logo{width:34px;height:34px}
+  .chip{padding:7px 11px;font-size:12px}
+  .rlabel{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 64 64"><path d="M18 46V18h22M18 32h16M18 46h24" stroke="#F4F1EA" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div>
+      <div><b>ЕРЕЖЕ ЖАРЫСЫ</b><small>Қазақ тілі · 5–7 сынып</small></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <span class="chip mini" id="miniRank" hidden>—</span>
+      <span class="chip"><span class="dot"></span><span><span class="rlabel">Бөлме: </span><span id="roomChip"></span></span></span>
+    </div>
+  </header>
+
+  <main class="main" id="main"></main>
+
+  <aside class="side">
+    <div class="panel">
+      <div class="boardhead" style="justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px;flex-wrap:wrap">
+        <div><div class="kicker">Тікелей нәтиже</div><div class="h" style="font-size:34px;font-weight:800">Жарыс жолы</div></div>
+        <div style="text-align:right"><div class="kicker">Қатысу сілтемесі</div><div id="boardLink" style="font-weight:700;font-size:18px"></div></div>
+      </div>
+      <h3>Жарыс жолы <span id="cnt">0 қатысушы</span></h3>
+      <div class="lanes" id="lanes"><div class="empty">Әзірге ешкім кірмеді. Бірінші бол!</div></div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="teacher">
+  <div class="mbox">
+    <h3>Мұғалімге</h3>
+    <p>Әр сыныпқа жеке бөлме ашыңыз. Оқушыларға сілтемені жіберіңіз — олар тек атын жазып кіреді. «Тақта» сілтемесін проекторға шығарып, жарысты тікелей көрсетуге болады.</p>
+    <div class="copy"><label>Оқушыға</label><code id="lnkStudent"></code><button data-copy="lnkStudent">Көшіру</button></div>
+    <div class="copy"><label>Тақта</label><code id="lnkBoard"></code><button data-copy="lnkBoard">Көшіру</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="newRoom">Жаңа бөлме ашу</button>
+      <button class="btn ghost" id="closeT">Жабу</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params = new URLSearchParams(location.search);
+const ROOM = ((params.get('r') || 'SYNYP').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'SYNYP').slice(0, 12);
+const BOARD = params.has('board');
+const LKEY = 'ereje:' + ROOM;
+const COLORS = ['var(--l1)', 'var(--l2)', 'var(--l3)'];
+const main = $('#main');
+
+let LEVELS = [], QS = [], me = null, results = [], timer = null, lastBoard = [];
+
+const base = location.origin + location.pathname;
+const studentLink = (r) => `${base}?r=${r}`;
+const boardLink = (r) => `${base}?r=${r}&board=1`;
+
+$('#roomChip').textContent = ROOM;
+
+async function api(path, body) {
+  const opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: ROOM, ...body }) } : {};
+  const url = '/api/' + path + (body ? '' : (path.includes('?') ? '&' : '?') + 'room=' + ROOM);
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, opt);
+      const j = await r.json().catch(() => ({}));
+      if (r.status >= 500 && i < 2) { await new Promise(s => setTimeout(s, 600 * (i + 1))); continue; }
+      return { ok: r.ok, status: r.status, ...j };
+    } catch (e) {
+      if (i === 2) return { ok: false, status: 0, error: 'Интернет байланысын тексеріңіз.' };
+      await new Promise(s => setTimeout(s, 700 * (i + 1)));
+    }
+  }
+}
+
+/* ───── Жарыс жолы ───── */
+function renderBoard(list) {
+  lastBoard = list;
+  const total = QS.length || 30;
+  $('#cnt').textContent = list.length + ' қатысушы';
+  const lanes = $('#lanes');
+  const limit = BOARD ? 50 : 12;
+  if (!list.length) { lanes.innerHTML = '<div class="empty">Әзірге ешкім кірмеді. Бірінші бол!</div>'; }
+  else {
+    let show = list.slice(0, limit);
+    const mine = me && list.find(p => p.id === me.pub);
+    if (mine && mine.rank > limit) show = show.concat(mine);
+    lanes.innerHTML = show.map(p => {
+      const w = Math.round((p.progress / total) * 100);
+      return `<div class="lane${me && p.id === me.pub ? ' me' : ''}">
+        <div class="rk">${p.rank}</div>
+        <div class="nm">${esc(p.name)}${p.finished ? '<span class="flag">✓ мәре</span>' : ''}</div>
+        <div class="sc">${p.score}</div>
+        <div class="track"><i style="width:${w}%;--bw:${w ? (10000 / w) : 100}%"></i></div>
+      </div>`;
+    }).join('');
+  }
+  const mine = me && list.find(p => p.id === me.pub);
+  const mr = $('#miniRank');
+  if (mine) { mr.hidden = false; mr.textContent = `${mine.rank}-орын`; }
+  if (state === 'final') renderFinal();
+}
+async function pollBoard() {
+  if (document.hidden) return;
+  const r = await api('board');
+  if (r && r.ok) renderBoard(r.players);
+}
+
+/* ───── Экрандар ───── */
+let state = 'enter';
+
+function enterScreen() {
+  state = 'enter';
+  main.innerHTML = `
+  <div class="hero">
+    <div class="kicker">Қазақ тілі · Ережелер жинағы · 5–7 сынып</div>
+    <h1 class="h">Ережені біл —<br><em>мәреге</em> бірінші жет.</h1>
+    <p class="lead">Үш деңгей, отыз сұрақ. Дұрыс әрі жылдам жауап берсең, ұпайың көбейеді. Кім алда келе жатқанын жарыс жолынан көріп отыр.</p>
+    <div class="lvls">
+      ${LEVELS.map((l, i) => `<div class="lv"><i style="background:${COLORS[i]}"></i><b>${l.title}</b><small>${l.name} · ${l.time} сек</small></div>`).join('')}
+    </div>
+    <form class="form" id="f">
+      <input class="inp" id="nm" maxlength="24" placeholder="Атың мен тегің" autocomplete="off" autofocus>
+      <button class="btn" id="go">Бастау →</button>
+    </form>
+    <div class="err" id="err"></div>
+    <div><button class="link" id="openT">Мұғалімге: бөлме ашу және тақта</button></div>
+  </div>`;
+  $('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $('#nm').value.trim();
+    if (name.length < 2) { $('#err').textContent = 'Атыңды толық жаз.'; return; }
+    $('#go').disabled = true; $('#err').textContent = '';
+    const r = await api('join', { name });
+    $('#go').disabled = false;
+    if (!r.ok) { $('#err').textContent = r.error || 'Қате шықты.'; return; }
+    me = { pid: r.pid, pub: r.pub, name: r.name, progress: 0, score: 0 };
+    localStorage.setItem(LKEY, JSON.stringify({ pid: r.pid, name: r.name }));
+    results = [];
+    pollBoard();
+    introScreen(0);
+  };
+  $('#openT').onclick = openTeacher;
+}
+
+function setAcc(l) { document.documentElement.style.setProperty('--acc', COLORS[l]); }
+
+function introScreen(l) {
+  state = 'intro';
+  setAcc(l);
+  const L = LEVELS[l];
+  const levelQs = QS.filter(q => q.l === l).length;
+  main.innerHTML = `
+  <div class="intro">
+    <div class="lvtag">${esc(me.name)}, ${l === 0 ? 'жарыс басталады' : 'келесі кезең'}</div>
+    <div class="bignum">0${l + 1}</div>
+    <h2 class="h">${L.name}</h2>
+    <div class="facts">
+      <span class="fact">${levelQs} сұрақ</span>
+      <span class="fact">Әр сұраққа ${L.time} секунд</span>
+      <span class="fact">Дұрыс жауап: ${L.base} ұпай + жылдамдық бонусы</span>
+    </div>
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><button class="btn acc" id="st">${l + 1}-деңгейді бастау →</button><button class="link sw">Басқа оқушы ретінде кіру</button></div>
+  </div>`;
+  $('#st').onclick = () => questionScreen(me.progress);
+  bindSwitch();
+}
+
+function questionScreen(i) {
+  if (i >= QS.length) return finalScreen();
+  state = 'question';
+  const q = QS[i], L = LEVELS[q.l];
+  setAcc(q.l);
+  const lvQs = QS.filter(x => x.l === q.l);
+  const idx = lvQs.findIndex(x => x.i === q.i);
+  const steps = lvQs.map((x, k) => {
+    const r = results[x.i];
+    return `<i class="${r === true ? 'ok' : r === false ? 'no' : k === idx ? 'cur' : ''}"></i>`;
+  }).join('');
+  const C = 2 * Math.PI * 28;
+  main.innerHTML = `
+  <div class="qhead">
+    <div style="flex:1;display:grid;gap:10px">
+      <div class="lvtag">${L.title} · ${L.name}</div>
+      <div class="steps">${steps}</div>
+    </div>
+    <div class="timer" id="tm"><svg width="64" height="64"><circle cx="32" cy="32" r="28" stroke="var(--line)" stroke-width="5" fill="none"/><circle id="arc" cx="32" cy="32" r="28" stroke="var(--acc)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><b id="sec">${L.time}</b></div>
+  </div>
+  <div class="qnum">Сұрақ ${idx + 1} / ${lvQs.length} · Жалпы ұпай: ${me.score}</div>
+  <div class="qtext">${esc(q.q)}</div>
+  <div class="opts" id="opts">
+    ${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('')}
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="pts" id="pts"></div>`;
+  const start = performance.now(), dur = L.time * 1000;
+  let done = false;
+  const tick = () => {
+    if (done) return;
+    const left = Math.max(0, dur - (performance.now() - start));
+    $('#sec').textContent = Math.ceil(left / 1000);
+    $('#arc').setAttribute('stroke-dashoffset', C * (1 - left / dur));
+    $('#tm').classList.toggle('warn', left < 5000);
+    if (left <= 0) { submit(-1, 0); return; }
+    timer = requestAnimationFrame(tick);
+  };
+  timer = requestAnimationFrame(tick);
+  main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const left = Math.max(0, (dur - (performance.now() - start)) / 1000);
+    submit(+b.dataset.k, left);
+  });
+
+  async function submit(choice, left) {
+    if (done) return; done = true;
+    cancelAnimationFrame(timer);
+    const opts = $('#opts'); opts.classList.add('locked');
+    if (choice >= 0) opts.children[choice].classList.add('sel');
+    const r = await api('answer', { pid: me.pid, q: q.i, choice, timeLeft: left });
+    if (r.status === 409) { me.progress = r.progress; me.score = r.score; return next(); }
+    if (r.status === 404) { localStorage.removeItem(LKEY); me = null; return enterScreen(); }
+    if (!r.ok) {
+      $('#fb').className = 'fb show';
+      $('#fb').innerHTML = `<div class="ic" style="background:var(--bad)">!</div><div><b>Жауап жіберілмеді</b><p>${esc(r.error || 'Байланыс қатесі')}</p></div><button class="btn" id="rt">Қайталау</button>`;
+      $('#rt').onclick = () => { done = false; submit(choice, left); };
+      return;
+    }
+    me.progress = r.progress; me.score = r.score;
+    results[q.i] = r.correct;
+    persistResults();
+    opts.children[r.answer].classList.add('right');
+    if (!r.correct && choice >= 0) opts.children[choice].classList.add('wrong');
+    if (r.points) { const p = $('#pts'); p.textContent = '+' + r.points; p.classList.add('go'); }
+    const lastInLevel = idx === lvQs.length - 1;
+    const label = me.progress >= QS.length ? 'Нәтижені көру →' : lastInLevel ? 'Келесі деңгей →' : 'Келесі →';
+    $('#fb').className = 'fb show';
+    $('#fb').innerHTML = `<div class="ic" style="background:${r.correct ? 'var(--ok)' : 'var(--bad)'}">${r.correct ? '✓' : '✕'}</div>
+      <div><b>${r.correct ? 'Дұрыс! +' + r.points + ' ұпай' : choice < 0 ? 'Уақыт бітті' : 'Қате'}</b><p>${esc(r.rule)}</p></div>
+      <button class="btn acc" id="nx">${label}</button>`;
+    $('#nx').onclick = next;
+    $('#nx').focus();
+    pollBoard();
+  }
+  function next() {
+    const n = me.progress;
+    if (n >= QS.length) return finalScreen();
+    if (QS[n].l !== q.l) return introScreen(QS[n].l);
+    questionScreen(n);
+  }
+}
+
+function persistResults() {
+  try { const s = JSON.parse(localStorage.getItem(LKEY) || '{}'); s.res = results; localStorage.setItem(LKEY, JSON.stringify(s)); } catch {}
+}
+
+function finalScreen() { state = 'final'; setAcc(0); renderFinal(); pollBoard(); }
+
+function renderFinal() {
+  const list = lastBoard;
+  const top = [list[1], list[0], list[2]];
+  const cls = ['p2', 'p1', 'p3'];
+  const mine = list.find(p => me && p.id === me.pub);
+  const all = list.length, fin = list.filter(p => p.finished).length;
+  main.innerHTML = `
+  <div class="final">
+    <div class="kicker">Мәре</div>
+    <h2 class="h">${mine && mine.rank === 1 ? 'Сен алдасың!' : 'Жарыс аяқталды!'}</h2>
+    <div class="podium">
+      ${top.map((p, k) => p ? `<div class="pd ${cls[k]}"><div class="av">${esc(p.name.trim()[0] || '?').toUpperCase()}</div><div class="nm">${esc(p.name)}</div><div class="scr">${p.score} ұпай · ${p.correct}/${QS.length}</div><div class="st">${p.rank}</div></div>` : '<div></div>').join('')}
+    </div>
+    ${mine ? `<div class="mine"><div><b>${mine.rank}</b><small>орын</small></div><div><b>${mine.score}</b><small>ұпай</small></div><div><b>${mine.correct}/${QS.length}</b><small>дұрыс жауап</small></div></div>` : ''}
+    <div class="note">${fin < all ? `Мәреге ${fin}/${all} оқушы жетті. Қалғандары аяқтағанда орындар өзгеруі мүмкін.` : 'Барлық қатысушы мәреге жетті. Жеңімпаздар анықталды!'}</div>
+    <div><button class="link sw">Басқа оқушы ретінде кіру</button></div>
+  </div>`;
+  bindSwitch();
+}
+function bindSwitch() {
+  main.querySelectorAll('.sw').forEach(b => b.onclick = () => {
+    localStorage.removeItem(LKEY); me = null; results = []; $('#miniRank').hidden = true; enterScreen(); renderBoard(lastBoard);
+  });
+}
+
+/* ───── Мұғалім ───── */
+function fillTeacher(r) {
+  $('#lnkStudent').textContent = studentLink(r);
+  $('#lnkBoard').textContent = boardLink(r);
+}
+function openTeacher() { fillTeacher(ROOM); $('#teacher').classList.add('show'); }
+$('#closeT').onclick = () => $('#teacher').classList.remove('show');
+$('#teacher').onclick = (e) => { if (e.target.id === 'teacher') $('#teacher').classList.remove('show'); };
+$('#newRoom').onclick = () => {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = ''; for (const b of crypto.getRandomValues(new Uint8Array(5))) c += abc[b % abc.length];
+  fillTeacher(c);
+  $('#newRoom').textContent = 'Тағы жаңа бөлме';
+};
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+  const t = $('#' + b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(t); } catch { prompt('Көшіріңіз:', t); }
+  b.textContent = 'Көшірілді'; setTimeout(() => b.textContent = 'Көшіру', 1500);
+});
+
+/* ───── Іске қосу ───── */
+async function boot() {
+  const r = await api('questions');
+  if (!r.ok) { main.innerHTML = '<div class="hero"><h2 class="h">Сервермен байланыс жоқ</h2><p class="lead">Бетті жаңартып көріңіз.</p></div>'; return; }
+  LEVELS = r.levels; QS = r.questions;
+  if (BOARD) {
+    document.body.classList.add('boardmode');
+    $('#boardLink').textContent = studentLink(ROOM).replace(/^https?:\/\//, '');
+    pollBoard(); setInterval(pollBoard, 2000);
+    return;
+  }
+  setInterval(pollBoard, 3000);
+  pollBoard();
+  const saved = JSON.parse(localStorage.getItem(LKEY) || 'null');
+  if (saved && saved.pid) {
+    const j = await api('join', { pid: saved.pid, name: saved.name });
+    if (j.ok && j.pid === saved.pid) {
+      me = { pid: j.pid, pub: j.pub, name: j.name, progress: j.progress, score: j.score };
+      results = saved.res || [];
+      if (me.progress >= QS.length) return finalScreen();
+      return introScreen(QS[me.progress].l);
+    }
+    localStorage.removeItem(LKEY);
+  }
+  enterScreen();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollBoard(); });
+boot();
+})();
+</script>
+</body>
+</html>
