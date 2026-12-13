@@ -114,6 +114,10 @@ input{font:inherit}
 .empty{font-size:14px;color:var(--mute);padding:10px 0}
 .flag{font-size:11px;font-weight:700;color:var(--ok);margin-left:6px}
 .mini{display:none}
+.ru{display:block;font-size:.8em;color:var(--mute);font-weight:500;margin-top:3px;line-height:1.35}
+.qtext .ru{font-size:.66em;font-weight:500;margin-top:8px;color:var(--ink2)}
+.opt .ru{font-size:.78em;margin-top:2px}
+.fb p.ru2{color:var(--mute);margin-top:4px;font-size:13.5px}
 
 /* Финал */
 .final{flex:1;display:grid;align-content:center;gap:28px;text-align:center}
@@ -221,7 +225,16 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;'
 const params = new URLSearchParams(location.search);
 const ROOM = ((params.get('r') || 'SYNYP').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'SYNYP').slice(0, 12);
 const BOARD = params.has('board');
-const LKEY = 'ereje:' + ROOM;
+const SET = (/^\/8(\/|$)/.test(location.pathname) || params.get('set') === 'ru8') ? 'ru8' : 'kz57';
+const RU = SET === 'ru8';
+const LKEY = 'ereje:' + SET + ':' + ROOM;
+const t = (kz, ru) => RU ? `${kz} / ${ru}` : kz;
+const tb = (kz, ru) => RU && ru && ru !== kz ? `${kz}<span class="ru">${ru}</span>` : kz;
+if (RU) {
+  document.title = 'Ереже жарысы · Қазақ тілі 8-сынып (орыс сыныбы)';
+  document.querySelector('.brand small').textContent = 'Қазақ тілі · 8-сынып · орыс сыныбы';
+  document.documentElement.lang = 'kk';
+}
 const COLORS = ['var(--l1)', 'var(--l2)', 'var(--l3)'];
 const main = $('#main');
 
@@ -234,8 +247,8 @@ const boardLink = (r) => `${base}?r=${r}&board=1`;
 $('#roomChip').textContent = ROOM;
 
 async function api(path, body) {
-  const opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: ROOM, ...body }) } : {};
-  const url = '/api/' + path + (body ? '' : (path.includes('?') ? '&' : '?') + 'room=' + ROOM);
+  const opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: ROOM, set: SET, ...body }) } : {};
+  const url = '/api/' + path + (body ? '' : (path.includes('?') ? '&' : '?') + 'room=' + ROOM + '&set=' + SET);
   for (let i = 0; i < 3; i++) {
     try {
       const r = await fetch(url, opt);
@@ -253,10 +266,10 @@ async function api(path, body) {
 function renderBoard(list) {
   lastBoard = list;
   const total = QS.length || 30;
-  $('#cnt').textContent = list.length + ' қатысушы';
+  $('#cnt').textContent = list.length + t(' қатысушы', ' участн.');
   const lanes = $('#lanes');
   const limit = BOARD ? 50 : 12;
-  if (!list.length) { lanes.innerHTML = '<div class="empty">Әзірге ешкім кірмеді. Бірінші бол!</div>'; }
+  if (!list.length) { lanes.innerHTML = `<div class="empty">${tb('Әзірге ешкім кірмеді. Бірінші бол!', 'Пока никого нет. Будь первым!')}</div>`; }
   else {
     let show = list.slice(0, limit);
     const mine = me && list.find(p => p.id === me.pub);
@@ -289,15 +302,15 @@ function enterScreen() {
   state = 'enter';
   main.innerHTML = `
   <div class="hero">
-    <div class="kicker">Қазақ тілі · Ережелер жинағы · 5–7 сынып</div>
+    <div class="kicker">${RU ? 'Қазақ тілі · 8-сынып · орыс тілінде оқытатын сынып' : 'Қазақ тілі · Ережелер жинағы · 5–7 сынып'}</div>
     <h1 class="h">Ережені біл —<br><em>мәреге</em> бірінші жет.</h1>
-    <p class="lead">Үш деңгей, отыз сұрақ. Дұрыс әрі жылдам жауап берсең, ұпайың көбейеді. Кім алда келе жатқанын жарыс жолынан көріп отыр.</p>
+    <p class="lead">${tb('Үш деңгей, отыз сұрақ. Дұрыс әрі жылдам жауап берсең, ұпайың көбейеді. Кім алда келе жатқанын жарыс жолынан көріп отыр.', 'Три уровня, тридцать вопросов. Чем точнее и быстрее ответ, тем больше баллов. Кто впереди — видно на беговой дорожке.')}</p>
     <div class="lvls">
-      ${LEVELS.map((l, i) => `<div class="lv"><i style="background:${COLORS[i]}"></i><b>${l.title}</b><small>${l.name} · ${l.time} сек</small></div>`).join('')}
+      ${LEVELS.map((l, i) => `<div class="lv"><i style="background:${COLORS[i]}"></i><b>${l.title}</b><small>${l.time} сек · ${tb(l.name, l.nameRu)}</small></div>`).join('')}
     </div>
     <form class="form" id="f">
-      <input class="inp" id="nm" maxlength="24" placeholder="Атың мен тегің" autocomplete="off" autofocus>
-      <button class="btn" id="go">Бастау →</button>
+      <input class="inp" id="nm" maxlength="24" placeholder="${t('Атың мен тегің', 'ФИО')}" autocomplete="off" autofocus>
+      <button class="btn" id="go">${t('Бастау', 'Начать')} →</button>
     </form>
     <div class="err" id="err"></div>
     <div><button class="link" id="openT">Мұғалімге: бөлме ашу және тақта</button></div>
@@ -305,7 +318,7 @@ function enterScreen() {
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
     const name = $('#nm').value.trim();
-    if (name.length < 2) { $('#err').textContent = 'Атыңды толық жаз.'; return; }
+    if (name.length < 2) { $('#err').textContent = t('Атыңды толық жаз.', 'Напиши полное имя.'); return; }
     $('#go').disabled = true; $('#err').textContent = '';
     const r = await api('join', { name });
     $('#go').disabled = false;
@@ -330,13 +343,13 @@ function introScreen(l) {
   <div class="intro">
     <div class="lvtag">${esc(me.name)}, ${l === 0 ? 'жарыс басталады' : 'келесі кезең'}</div>
     <div class="bignum">0${l + 1}</div>
-    <h2 class="h">${L.name}</h2>
+    <h2 class="h">${tb(L.name, L.nameRu)}</h2>
     <div class="facts">
-      <span class="fact">${levelQs} сұрақ</span>
-      <span class="fact">Әр сұраққа ${L.time} секунд</span>
-      <span class="fact">Дұрыс жауап: ${L.base} ұпай + жылдамдық бонусы</span>
+      <span class="fact">${levelQs} ${t('сұрақ', 'вопросов')}</span>
+      <span class="fact">${t('Әр сұраққа ' + L.time + ' секунд', L.time + ' сек на вопрос')}</span>
+      <span class="fact">${t('Дұрыс жауап: ' + L.base + ' ұпай + жылдамдық бонусы', L.base + ' баллов + бонус за скорость')}</span>
     </div>
-    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><button class="btn acc" id="st">${l + 1}-деңгейді бастау →</button><button class="link sw">Басқа оқушы ретінде кіру</button></div>
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><button class="btn acc" id="st">${t((l + 1) + '-деңгейді бастау', 'Начать ' + (l + 1) + '-й уровень')} →</button><button class="link sw">${t('Басқа оқушы ретінде кіру', 'Войти как другой ученик')}</button></div>
   </div>`;
   $('#st').onclick = () => questionScreen(me.progress);
   bindSwitch();
@@ -357,15 +370,15 @@ function questionScreen(i) {
   main.innerHTML = `
   <div class="qhead">
     <div style="flex:1;display:grid;gap:10px">
-      <div class="lvtag">${L.title} · ${L.name}</div>
+      <div class="lvtag">${L.title} · ${L.name}${RU && L.nameRu !== L.name ? ' · ' + L.nameRu : ''}</div>
       <div class="steps">${steps}</div>
     </div>
     <div class="timer" id="tm"><svg width="64" height="64"><circle cx="32" cy="32" r="28" stroke="var(--line)" stroke-width="5" fill="none"/><circle id="arc" cx="32" cy="32" r="28" stroke="var(--acc)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><b id="sec">${L.time}</b></div>
   </div>
-  <div class="qnum">Сұрақ ${idx + 1} / ${lvQs.length} · Жалпы ұпай: ${me.score}</div>
-  <div class="qtext">${esc(q.q)}</div>
+  <div class="qnum">${t('Сұрақ', 'Вопрос')} ${idx + 1} / ${lvQs.length} · ${t('Ұпай', 'Баллы')}: ${me.score}</div>
+  <div class="qtext">${tb(esc(q.q), q.qr && esc(q.qr))}</div>
   <div class="opts" id="opts">
-    ${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('')}
+    ${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${tb(esc(o), q.or && esc(q.or[k]))}</span></button>`).join('')}
   </div>
   <div class="fb" id="fb"></div>
   <div class="pts" id="pts"></div>`;
@@ -407,10 +420,10 @@ function questionScreen(i) {
     if (!r.correct && choice >= 0) opts.children[choice].classList.add('wrong');
     if (r.points) { const p = $('#pts'); p.textContent = '+' + r.points; p.classList.add('go'); }
     const lastInLevel = idx === lvQs.length - 1;
-    const label = me.progress >= QS.length ? 'Нәтижені көру →' : lastInLevel ? 'Келесі деңгей →' : 'Келесі →';
+    const label = (me.progress >= QS.length ? t('Нәтижені көру', 'Результат') : lastInLevel ? t('Келесі деңгей', 'Следующий уровень') : t('Келесі', 'Далее')) + ' →';
     $('#fb').className = 'fb show';
     $('#fb').innerHTML = `<div class="ic" style="background:${r.correct ? 'var(--ok)' : 'var(--bad)'}">${r.correct ? '✓' : '✕'}</div>
-      <div><b>${r.correct ? 'Дұрыс! +' + r.points + ' ұпай' : choice < 0 ? 'Уақыт бітті' : 'Қате'}</b><p>${esc(r.rule)}</p></div>
+      <div><b>${r.correct ? t('Дұрыс!', 'Верно!') + ' +' + r.points + t(' ұпай', ' баллов') : choice < 0 ? t('Уақыт бітті', 'Время вышло') : t('Қате', 'Неверно')}</b><p>${esc(r.rule)}</p>${RU && r.ruleRu ? `<p class="ru2">${esc(r.ruleRu)}</p>` : ''}</div>
       <button class="btn acc" id="nx">${label}</button>`;
     $('#nx').onclick = next;
     $('#nx').focus();
@@ -438,14 +451,14 @@ function renderFinal() {
   const all = list.length, fin = list.filter(p => p.finished).length;
   main.innerHTML = `
   <div class="final">
-    <div class="kicker">Мәре</div>
-    <h2 class="h">${mine && mine.rank === 1 ? 'Сен алдасың!' : 'Жарыс аяқталды!'}</h2>
+    <div class="kicker">${t('Мәре', 'Финиш')}</div>
+    <h2 class="h">${mine && mine.rank === 1 ? tb('Сен алдасың!', 'Ты впереди!') : tb('Жарыс аяқталды!', 'Забег окончен!')}</h2>
     <div class="podium">
       ${top.map((p, k) => p ? `<div class="pd ${cls[k]}"><div class="av">${esc(p.name.trim()[0] || '?').toUpperCase()}</div><div class="nm">${esc(p.name)}</div><div class="scr">${p.score} ұпай · ${p.correct}/${QS.length}</div><div class="st">${p.rank}</div></div>` : '<div></div>').join('')}
     </div>
-    ${mine ? `<div class="mine"><div><b>${mine.rank}</b><small>орын</small></div><div><b>${mine.score}</b><small>ұпай</small></div><div><b>${mine.correct}/${QS.length}</b><small>дұрыс жауап</small></div></div>` : ''}
-    <div class="note">${fin < all ? `Мәреге ${fin}/${all} оқушы жетті. Қалғандары аяқтағанда орындар өзгеруі мүмкін.` : 'Барлық қатысушы мәреге жетті. Жеңімпаздар анықталды!'}</div>
-    <div><button class="link sw">Басқа оқушы ретінде кіру</button></div>
+    ${mine ? `<div class="mine"><div><b>${mine.rank}</b><small>${t('орын', 'место')}</small></div><div><b>${mine.score}</b><small>${t('ұпай', 'баллы')}</small></div><div><b>${mine.correct}/${QS.length}</b><small>${t('дұрыс', 'верно')}</small></div></div>` : ''}
+    <div class="note">${fin < all ? tb(`Мәреге ${fin}/${all} оқушы жетті. Қалғандары аяқтағанда орындар өзгеруі мүмкін.`, `Финишировали ${fin}/${all}. Места ещё могут измениться.`) : tb('Барлық қатысушы мәреге жетті. Жеңімпаздар анықталды!', 'Все финишировали. Победители определены!')}</div>
+    <div><button class="link sw">${t('Басқа оқушы ретінде кіру', 'Войти как другой ученик')}</button></div>
   </div>`;
   bindSwitch();
 }

@@ -1,7 +1,7 @@
-import { LEVELS, QUESTIONS, TOTAL, publicQuestions } from './questions.mjs';
+import { getSet } from './sets.mjs';
 
 const MAX_PLAYERS = 300;
-const ROOM_RE = /^[A-Z0-9]{3,12}$/;
+const ROOM_RE = /^[A-Z0-9]{2,12}$/;
 
 const json = (status, body) => ({ status, body });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,7 +26,7 @@ function cleanName(n) {
     .slice(0, 24);
 }
 
-function board(room) {
+function board(room, TOTAL) {
   const list = Object.values(room?.players || {}).map((p) => ({
     id: p.pub,
     name: p.name,
@@ -57,16 +57,20 @@ async function mutate(store, key, fn) {
 }
 
 export async function handle(store, method, path, query, body) {
+  const S = getSet(body?.set ?? query.set);
+  const { LEVELS, QUESTIONS } = S;
+  const TOTAL = QUESTIONS.length;
   if (method === 'GET' && path === 'questions') {
-    return json(200, { levels: LEVELS, questions: publicQuestions() });
+    return json(200, { levels: LEVELS, questions: S.public });
   }
 
-  const room = cleanRoom(body?.room ?? query.room);
-  if (!room) return json(400, { error: 'Бөлме коды қате.' });
+  const room0 = cleanRoom(body?.room ?? query.room);
+  if (!room0) return json(400, { error: 'Бөлме коды қате.' });
+  const room = S.prefix + room0;
 
   if (method === 'GET' && path === 'board') {
     const data = await store.get(room, { type: 'json' });
-    return json(200, { room, total: TOTAL, players: board(data) });
+    return json(200, { room: room0, total: TOTAL, players: board(data, TOTAL) });
   }
 
   if (method === 'POST' && path === 'join') {
@@ -113,7 +117,7 @@ export async function handle(store, method, path, query, body) {
       p.lastAt = Date.now();
       return {
         write: true,
-        out: json(200, { correct, answer: q.a, rule: q.rule, points, score: p.score, progress: p.progress }),
+        out: json(200, { correct, answer: q.a, rule: q.rule, ruleRu: q.ruleRu, points, score: p.score, progress: p.progress }),
       };
     });
   }

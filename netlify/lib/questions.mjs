@@ -225,8 +225,3 @@ export const QUESTIONS = [
   },
 ];
 
-export const TOTAL = QUESTIONS.length;
-
-export function publicQuestions() {
-  return QUESTIONS.map(({ l, q, o }, i) => ({ i, l, q, o }));
-}
