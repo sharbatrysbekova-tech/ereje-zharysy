@@ -113,6 +113,8 @@ input{font:inherit}
 .track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--l1) 0 33.33%,var(--l2) 33.33% 66.66%,var(--l3) 66.66%);background-size:var(--bw,100%) 100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .empty{font-size:14px;color:var(--mute);padding:10px 0}
 .flag{font-size:11px;font-weight:700;color:var(--ok);margin-left:6px}
+.gr{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:22px;padding:0 7px;margin-right:8px;border-radius:7px;background:#EAF6EF;color:#1F7A45;font-family:Unbounded,sans-serif;font-size:11px;font-weight:700;vertical-align:1px}
+.gradebtn{margin-top:14px;width:100%;height:44px;font-size:14px}
 .mini{display:none}
 .mini[hidden]{display:none!important}
 .ru{display:block;font-size:.8em;color:var(--mute);font-weight:500;margin-top:3px;line-height:1.35}
@@ -204,6 +206,7 @@ body.boardmode .boardhead{display:flex}
       </div>
       <h3>Жарыс жолы <span id="cnt">0 қатысушы</span></h3>
       <div class="lanes" id="lanes"><div class="empty">Әзірге ешкім кірмеді. Бірінші бол!</div></div>
+      <button class="btn ghost gradebtn" id="copyGrades" hidden>Бағаларды көшіру (10 балл)</button>
     </div>
   </aside>
 </div>
@@ -242,6 +245,8 @@ const COLORS = ['var(--l1)', 'var(--l2)', 'var(--l3)'];
 const main = $('#main');
 
 let LEVELS = [], QS = [], me = null, results = [], timer = null, lastBoard = [];
+// 10 балдық жүйе: дұрыс жауап санына қарай (жылдамдық бонусы бағаға әсер етпейді)
+const grade = (c) => Math.round((c * 10) / (QS.length || 30));
 
 const base = location.origin + location.pathname;
 const studentLink = (r) => `${base}?r=${r}`;
@@ -282,7 +287,7 @@ function renderBoard(list) {
       return `<div class="lane${me && p.id === me.pub ? ' me' : ''}">
         <div class="rk">${p.rank}</div>
         <div class="nm">${esc(p.name)}${p.finished ? '<span class="flag">✓ мәре</span>' : ''}</div>
-        <div class="sc">${p.score}</div>
+        <div class="sc">${p.finished ? `<span class="gr" title="${t('баға', 'оценка')}">${grade(p.correct)}/10</span>` : ''}${p.score}</div>
         <div class="track"><i style="width:${w}%;--bw:${w ? (10000 / w) : 100}%"></i></div>
       </div>`;
     }).join('');
@@ -291,6 +296,18 @@ function renderBoard(list) {
   const mr = $('#miniRank');
   if (mine) { mr.hidden = false; mr.textContent = `${mine.rank}-орын`; }
   if (state === 'final') renderFinal();
+}
+const gb = $('#copyGrades');
+if (BOARD && gb) {
+  gb.hidden = false;
+  gb.onclick = async () => {
+    const rows = lastBoard.slice().sort((a, b) => a.name.localeCompare(b.name, 'kk'))
+      .map(p => `${p.name}\t${p.finished ? grade(p.correct) : '—'}\t${p.correct}/${QS.length || 30}`);
+    const txt = 'Аты-жөні\tБаға\tДұрыс\n' + rows.join('\n');
+    try { await navigator.clipboard.writeText(txt); gb.textContent = 'Көшірілді ✓'; }
+    catch { gb.textContent = 'Көшіру сәтсіз'; }
+    setTimeout(() => gb.textContent = 'Бағаларды көшіру (10 балл)', 2000);
+  };
 }
 async function pollBoard() {
   if (document.hidden) return;
@@ -457,9 +474,9 @@ function renderFinal() {
     <div class="kicker">${t('Мәре', 'Финиш')}</div>
     <h2 class="h">${mine && mine.rank === 1 ? tb('Сен алдасың!', 'Ты впереди!') : tb('Жарыс аяқталды!', 'Забег окончен!')}</h2>
     <div class="podium">
-      ${top.map((p, k) => p ? `<div class="pd ${cls[k]}"><div class="av">${esc(p.name.trim()[0] || '?').toUpperCase()}</div><div class="nm">${esc(p.name)}</div><div class="scr">${p.score} ұпай · ${p.correct}/${QS.length}</div><div class="st">${p.rank}</div></div>` : '<div></div>').join('')}
+      ${top.map((p, k) => p ? `<div class="pd ${cls[k]}"><div class="av">${esc(p.name.trim()[0] || '?').toUpperCase()}</div><div class="nm">${esc(p.name)}</div><div class="scr">${p.score} ұпай · ${p.correct}/${QS.length} · <b>${grade(p.correct)}/10</b></div><div class="st">${p.rank}</div></div>` : '<div></div>').join('')}
     </div>
-    ${mine ? `<div class="mine"><div><b>${mine.rank}</b><small>${t('орын', 'место')}</small></div><div><b>${mine.score}</b><small>${t('ұпай', 'баллы')}</small></div><div><b>${mine.correct}/${QS.length}</b><small>${t('дұрыс', 'верно')}</small></div></div>` : ''}
+    ${mine ? `<div class="mine"><div><b>${mine.rank}</b><small>${t('орын', 'место')}</small></div><div><b>${mine.score}</b><small>${t('ұпай', 'баллы')}</small></div><div><b>${mine.correct}/${QS.length}</b><small>${t('дұрыс', 'верно')}</small></div><div><b style="color:var(--ok)">${grade(mine.correct)}/10</b><small>${t('баға', 'оценка')}</small></div></div>` : ''}
     <div class="note">${fin < all ? tb(`Мәреге ${fin}/${all} оқушы жетті. Қалғандары аяқтағанда орындар өзгеруі мүмкін.`, `Финишировали ${fin}/${all}. Места ещё могут измениться.`) : tb('Барлық қатысушы мәреге жетті. Жеңімпаздар анықталды!', 'Все финишировали. Победители определены!')}</div>
     <div><button class="link sw">${t('Басқа оқушы ретінде кіру', 'Войти как другой ученик')}</button></div>
   </div>`;
