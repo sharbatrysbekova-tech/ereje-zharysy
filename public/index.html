@@ -231,8 +231,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;'
 const params = new URLSearchParams(location.search);
 const ROOM = ((params.get('r') || 'SYNYP').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'SYNYP').slice(0, 12);
 const BOARD = params.has('board');
-const SET = (/^\/8(\/|$)/.test(location.pathname) || params.get('set') === 'ru8') ? 'ru8' : 'kz57';
+const SET = (/^\/8(\/|$)/.test(location.pathname) || params.get('set') === 'ru8') ? 'ru8'
+  : (/^\/7(\/|$)/.test(location.pathname) || params.get('set') === 'kz7') ? 'kz7' : 'kz57';
 const RU = SET === 'ru8';
+const G7 = SET === 'kz7';
 const LKEY = 'ereje:' + SET + ':' + ROOM;
 const t = (kz, ru) => RU ? `${kz} / ${ru}` : kz;
 const tb = (kz, ru) => RU && ru && ru !== kz ? `${kz}<span class="ru">${ru}</span>` : kz;
@@ -240,6 +242,10 @@ if (RU) {
   document.title = 'Ереже жарысы · Қазақ тілі 8-сынып (орыс сыныбы)';
   document.querySelector('.brand small').textContent = 'Қазақ тілі · 8-сынып · орыс сыныбы';
   document.documentElement.lang = 'kk';
+}
+if (G7) {
+  document.title = 'Ереже жарысы · 7-сынып · Етістіктің шақтары мен райлары';
+  document.querySelector('.brand small').textContent = '7-сынып · Етістіктің шақтары мен райлары';
 }
 const COLORS = ['var(--l1)', 'var(--l2)', 'var(--l3)'];
 const main = $('#main');
@@ -322,7 +328,7 @@ function enterScreen() {
   state = 'enter';
   main.innerHTML = `
   <div class="hero">
-    <div class="kicker">${RU ? 'Қазақ тілі · 8-сынып · орыс тілінде оқытатын сынып' : 'Қазақ тілі · Ережелер жинағы · 5–7 сынып'}</div>
+    <div class="kicker">${RU ? 'Қазақ тілі · 8-сынып · орыс тілінде оқытатын сынып' : G7 ? 'Қазақ тілі · 7-сынып · Етістіктің шақтары мен райлары' : 'Қазақ тілі · Ережелер жинағы · 5–7 сынып'}</div>
     <h1 class="h">Ережені біл —<br><em>мәреге</em> бірінші жет.</h1>
     <p class="lead">${tb('Үш деңгей, отыз сұрақ. Дұрыс әрі жылдам жауап берсең, ұпайың көбейеді. Кім алда келе жатқанын жарыс жолынан көріп отыр.', 'Три уровня, тридцать вопросов. Чем точнее и быстрее ответ, тем больше баллов. Кто впереди — видно на беговой дорожке.')}</p>
     <div class="lvls">

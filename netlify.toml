@@ -20,3 +20,13 @@
   from = "/8/*"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/7"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/7/*"
+  to = "/index.html"
+  status = 200

@@ -32,5 +32,10 @@
 - Тақта: `https://САЙТ.netlify.app/8/?r=8A&board=1`
 - Сұрақтар: `netlify/lib/ru8.mjs` (қазақша + орысша аударма)
 
+## 7-сынып нұсқасы: етістіктің шақтары мен райлары
+- Оқушыға: `https://САЙТ.netlify.app/7/?r=7A`
+- Тақта: `https://САЙТ.netlify.app/7/?r=7A&board=1`
+- Сұрақтар: `netlify/lib/kz7.mjs`
+
 ## Сұрақтарды өзгерту
 `netlify/lib/questions.mjs` файлы. `a` — дұрыс жауаптың нөмірі (0 = A, 1 = B, 2 = C, 3 = D).
