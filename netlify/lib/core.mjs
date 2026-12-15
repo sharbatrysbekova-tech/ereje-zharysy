@@ -26,7 +26,7 @@ function cleanName(n) {
     .slice(0, 24);
 }
 
-function board(room, TOTAL) {
+function board(room, TOTAL, byCorrect) {
   const list = Object.values(room?.players || {}).map((p) => ({
     id: p.pub,
     name: p.name,
@@ -36,7 +36,7 @@ function board(room, TOTAL) {
     finished: p.progress >= TOTAL,
     t: p.lastAt || p.joined,
   }));
-  list.sort((a, b) => b.score - a.score || b.correct - a.correct || a.t - b.t);
+  list.sort((a, b) => (byCorrect ? b.correct - a.correct : 0) || b.score - a.score || b.correct - a.correct || a.t - b.t);
   list.forEach((p, i) => (p.rank = i + 1));
   return list;
 }
@@ -70,7 +70,7 @@ export async function handle(store, method, path, query, body) {
 
   if (method === 'GET' && path === 'board') {
     const data = await store.get(room, { type: 'json' });
-    return json(200, { room: room0, total: TOTAL, players: board(data, TOTAL) });
+    return json(200, { room: room0, total: TOTAL, players: board(data, TOTAL, S.byCorrect) });
   }
 
   if (method === 'POST' && path === 'join') {

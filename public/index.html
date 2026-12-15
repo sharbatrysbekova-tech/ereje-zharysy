@@ -234,9 +234,12 @@ const params = new URLSearchParams(location.search);
 const ROOM = ((params.get('r') || 'SYNYP').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'SYNYP').slice(0, 12);
 const BOARD = params.has('board');
 const SET = (/^\/8(\/|$)/.test(location.pathname) || params.get('set') === 'ru8') ? 'ru8'
-  : (/^\/7(\/|$)/.test(location.pathname) || params.get('set') === 'kz7') ? 'kz7' : 'kz57';
+  : (/^\/7(\/|$)/.test(location.pathname) || params.get('set') === 'kz7') ? 'kz7'
+  : (/^\/5(\/|$)/.test(location.pathname) || params.get('set') === 'kz5') ? 'kz5' : 'kz57';
 const RU = SET === 'ru8';
 const G7 = SET === 'kz7';
+const G5 = SET === 'kz5';
+const ABC = G5 ? 'АӘБВ' : 'ABCD';
 const LKEY = 'ereje:' + SET + ':' + ROOM;
 const t = (kz, ru) => RU ? `${kz} / ${ru}` : kz;
 const tb = (kz, ru) => RU && ru && ru !== kz ? `${kz}<span class="ru">${ru}</span>` : kz;
@@ -248,6 +251,10 @@ if (RU) {
 if (G7) {
   document.title = 'Ереже жарысы · 7-сынып · Етістіктің шақтары мен райлары';
   document.querySelector('.brand small').textContent = '7-сынып · Етістіктің шақтары мен райлары';
+}
+if (G5) {
+  document.title = 'Ереже жарысы · 5-сынып · Күрделі сөздер, тура және ауыспалы мағына';
+  document.querySelector('.brand small').textContent = '5-сынып · Нәтиже сабақ «Хобби»';
 }
 const COLORS = ['var(--l1)', 'var(--l2)', 'var(--l3)'];
 const main = $('#main');
@@ -330,9 +337,9 @@ function enterScreen() {
   state = 'enter';
   main.innerHTML = `
   <div class="hero">
-    <div class="kicker">${RU ? 'Қазақ тілі · 8-сынып · орыс тілінде оқытатын сынып' : G7 ? 'Қазақ тілі · 7-сынып · Етістіктің шақтары мен райлары' : 'Қазақ тілі · Ережелер жинағы · 5–7 сынып'}</div>
+    <div class="kicker">${RU ? 'Қазақ тілі · 8-сынып · орыс тілінде оқытатын сынып' : G5 ? 'Қазақ тілі · 5-сынып · Нәтиже сабақ «Хобби»' : G7 ? 'Қазақ тілі · 7-сынып · Етістіктің шақтары мен райлары' : 'Қазақ тілі · Ережелер жинағы · 5–7 сынып'}</div>
     <h1 class="h">Ережені біл —<br><em>мәреге</em> бірінші жет.</h1>
-    <p class="lead">${tb('Үш деңгей, отыз сұрақ. Дұрыс әрі жылдам жауап берсең, ұпайың көбейеді. Кім алда келе жатқанын жарыс жолынан көріп отыр.', 'Три уровня, тридцать вопросов. Чем точнее и быстрее ответ, тем больше баллов. Кто впереди — видно на беговой дорожке.')}</p>
+    <p class="lead">${G5 ? 'Екі бөлім, отыз сұрақ: күрделі сөздер, сөздің тура және ауыспалы мағынасы. Алдымен дұрыс жауап есептеледі, тең болса жылдамырақ оқушы алда тұрады.' : tb('Үш деңгей, отыз сұрақ. Дұрыс әрі жылдам жауап берсең, ұпайың көбейеді. Кім алда келе жатқанын жарыс жолынан көріп отыр.', 'Три уровня, тридцать вопросов. Чем точнее и быстрее ответ, тем больше баллов. Кто впереди — видно на беговой дорожке.')}</p>
     <div class="lvls">
       ${LEVELS.map((l, i) => `<div class="lv"><i style="background:${COLORS[i]}"></i><b>${l.title}</b><small>${l.time} сек · ${tb(l.name, l.nameRu)}</small></div>`).join('')}
     </div>
@@ -377,7 +384,7 @@ function introScreen(l) {
       <span class="fact">${t('Әр сұраққа ' + L.time + ' секунд', L.time + ' сек на вопрос')}</span>
       <span class="fact">${t('Дұрыс жауап: ' + L.base + ' ұпай + жылдамдық бонусы', L.base + ' баллов + бонус за скорость')}</span>
     </div>
-    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><button class="btn acc" id="st">${t((l + 1) + '-деңгейді бастау', 'Начать ' + (l + 1) + '-й уровень')} →</button><button class="link sw">${t('Басқа оқушы ретінде кіру', 'Войти как другой ученик')}</button></div>
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><button class="btn acc" id="st">${t((G5 ? (l + 1) + '-бөлімді бастау' : (l + 1) + '-деңгейді бастау'), 'Начать ' + (l + 1) + '-й уровень')} →</button><button class="link sw">${t('Басқа оқушы ретінде кіру', 'Войти как другой ученик')}</button></div>
   </div>`;
   $('#st').onclick = () => questionScreen(me.progress);
   bindSwitch();
@@ -406,7 +413,7 @@ function questionScreen(i) {
   <div class="qnum">${t('Сұрақ', 'Вопрос')} ${idx + 1} / ${lvQs.length} · ${t('Ұпай', 'Баллы')}: ${me.score}</div>
   <div class="qtext">${tb(esc(q.q), q.qr && esc(q.qr))}</div>
   <div class="opts" id="opts">
-    ${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${tb(esc(o), q.or && esc(q.or[k]))}</span></button>`).join('')}
+    ${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${ABC[k]}</span><span>${tb(esc(o), q.or && esc(q.or[k]))}</span></button>`).join('')}
   </div>
   <div class="fb" id="fb"></div>
   <div class="pts" id="pts"></div>`;
@@ -448,7 +455,7 @@ function questionScreen(i) {
     if (!r.correct && choice >= 0) opts.children[choice].classList.add('wrong');
     if (r.points) { const p = $('#pts'); p.textContent = '+' + r.points; p.classList.add('go'); }
     const lastInLevel = idx === lvQs.length - 1;
-    const label = (me.progress >= QS.length ? t('Нәтижені көру', 'Результат') : lastInLevel ? t('Келесі деңгей', 'Следующий уровень') : t('Келесі', 'Далее')) + ' →';
+    const label = (me.progress >= QS.length ? t('Нәтижені көру', 'Результат') : lastInLevel ? t(G5 ? 'Келесі бөлім' : 'Келесі деңгей', 'Следующий уровень') : t('Келесі', 'Далее')) + ' →';
     $('#fb').className = 'fb show';
     $('#fb').innerHTML = `<div class="ic" style="background:${r.correct ? 'var(--ok)' : 'var(--bad)'}">${r.correct ? '✓' : '✕'}</div>
       <div><b>${r.correct ? t('Дұрыс!', 'Верно!') + ' +' + r.points + t(' ұпай', ' баллов') : choice < 0 ? t('Уақыт бітті', 'Время вышло') : t('Қате', 'Неверно')}</b><p>${esc(r.rule)}</p>${RU && r.ruleRu ? `<p class="ru2">${esc(r.ruleRu)}</p>` : ''}</div>

@@ -30,3 +30,13 @@
   from = "/7/*"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/5"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/5/*"
+  to = "/index.html"
+  status = 200

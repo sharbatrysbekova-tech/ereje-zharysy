@@ -37,5 +37,10 @@
 - Тақта: `https://САЙТ.netlify.app/7/?r=7A&board=1`
 - Сұрақтар: `netlify/lib/kz7.mjs`
 
+## 5-сынып нұсқасы: күрделі сөздер, тура және ауыспалы мағына
+- Оқушыға: `https://САЙТ.netlify.app/5/?r=5A`
+- Тақта: `https://САЙТ.netlify.app/5/?r=5A&board=1`
+- Сұрақтар: `netlify/lib/kz5.mjs`
+
 ## Сұрақтарды өзгерту
 `netlify/lib/questions.mjs` файлы. `a` — дұрыс жауаптың нөмірі (0 = A, 1 = B, 2 = C, 3 = D).
